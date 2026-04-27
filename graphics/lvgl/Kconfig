@@ -11,7 +11,7 @@ menuconfig GRAPHICS_LVGL
 
 if GRAPHICS_LVGL
 
-# Kconfig file for LVGL v9.2.1
+# Kconfig file for LVGL v9.4.0
 
 menu "LVGL configuration"
 
@@ -1007,6 +1007,30 @@ menu "LVGL configuration"
 		config LV_CALENDAR_WEEK_STARTS_MONDAY
 			bool "Calendar week starts monday"
 			depends on LV_USE_CALENDAR
+			menu "Days name configuration"
+				depends on LV_USE_CALENDAR
+				config LV_MONDAY_STR
+					string "Shortened string for Monday"
+					default "Mo"
+				config LV_TUESDAY_STR
+					string "Shortened string for Tuesday"
+					default "Tu"
+				config LV_WEDNESDAY_STR
+					string "Shortened string for Wednesday"
+					default "We"
+				config LV_THURSDAY_STR
+					string "Shortened string for Thursday"
+					default "Th"
+				config LV_FRIDAY_STR
+					string "Shortened string for Friday"
+					default "Fr"
+				config LV_SATURDAY_STR
+					string "Shortened string for Saturday"
+					default "Sa"
+				config LV_SUNDAY_STR
+					string "Shortened string for Sunday"
+					default "Su"
+			endmenu
 		config LV_USE_CALENDAR_HEADER_ARROW
 			bool "Use calendar header arrow"
 			depends on LV_USE_CALENDAR
@@ -1492,10 +1516,10 @@ menu "LVGL configuration"
 			default 9 # LVGL_VERSION_MAJOR
 		config LVGL_VERSION_MINOR
 			int
-			default 2 # LVGL_VERSION_MINOR
+			default 4 # LVGL_VERSION_MINOR
 		config LVGL_VERSION_PATCH
 			int
-			default 1 # LVGL_VERSION_PATCH
+			default 0 # LVGL_VERSION_PATCH
 	endmenu
 
 	menu "Devices"

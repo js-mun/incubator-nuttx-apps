@@ -58,12 +58,14 @@ WD := ${shell echo $(CURDIR) | sed -e 's/ /\\ /g'}
 
 CONFIG_GRAPH_LVGL_URL ?= "https://github.com/lvgl/lvgl/archive/refs/tags"
 
-LVGL_VERSION = 9.2.1
+LVGL_VERSION = 9.4.0
 LVGL_TARBALL = v$(LVGL_VERSION).zip
 
 LVGL_UNPACKNAME = lvgl
 UNPACK ?= unzip -o $(if $(V),,-q)
 CURL ?= curl -L -O $(if $(V),,-Ss)
+LVGL_SOURCE_SENTINEL = $(APPDIR)/graphics/lvgl/lvgl/lvgl.h
+LVGL_DOWNLOAD_MARKER = $(APPDIR)/graphics/lvgl/lvgl/.downloaded
 
 LVGL_UNPACKDIR =  $(WD)/$(LVGL_UNPACKNAME)
 
@@ -76,18 +78,17 @@ $(LVGL_UNPACKNAME): $(LVGL_TARBALL)
 	$(ECHO_BEGIN)"Unpacking: $(LVGL_TARBALL) -> $(LVGL_UNPACKNAME)"
 	$(Q) $(UNPACK) $(LVGL_TARBALL)
 	$(Q) mv	lvgl-$(LVGL_VERSION) $(LVGL_UNPACKNAME)
+	$(Q) touch $(LVGL_DOWNLOAD_MARKER)
 	$(Q) touch $(LVGL_UNPACKNAME)
 	$(ECHO_END)
 
-# Download and unpack tarball if no git repo found
-ifeq ($(wildcard $(LVGL_UNPACKNAME)/.git),)
+# Download and unpack tarball only when the vendored LVGL tree is missing.
+ifeq ($(strip $(wildcard $(LVGL_SOURCE_SENTINEL))$(wildcard $(LVGL_DOWNLOAD_MARKER))),)
 context:: $(LVGL_UNPACKNAME)
 endif
 
 include $(APPDIR)/Application.mk
 
-ifeq ($(wildcard $(LVGL_UNPACKNAME)/.git),)
 distclean::
-	$(call DELDIR, $(LVGL_UNPACKNAME))
 	$(call DELFILE, $(LVGL_TARBALL))
-endif
+	$(call DELFILE, $(LVGL_DOWNLOAD_MARKER))
